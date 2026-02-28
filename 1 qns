@@ -1,0 +1,39 @@
+data = [
+    ['Sunny', 'Warm', 'Normal', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Warm', 'Same', 'Yes'],
+    ['Rainy', 'Cold', 'High', 'Strong', 'Warm', 'Change', 'No'],
+    ['Sunny', 'Warm', 'High', 'Strong', 'Cool', 'Change', 'Yes']
+]
+
+column_names = ['Sky', 'AirTemp', 'Humidity', 'Wind', 'Water', 'Forecast', 'EnjoySport']
+df = pd.DataFrame(data, columns=column_names)
+
+display(df)
+
+def find_s(training_data):
+    # Initialize the most specific hypothesis
+    # For the first positive example, the hypothesis is simply that example's attributes
+    hypothesis = None
+
+    # Iterate through each training example
+    for index, row in training_data.iterrows():
+        if row['EnjoySport'] == 'Yes':  # Consider only positive examples
+            example = row[:-1].tolist() # Get attribute values, excluding the target concept
+
+            if hypothesis is None:
+                hypothesis = list(example)
+            else:
+                for i in range(len(hypothesis)):
+                    # If the hypothesis attribute is already general ('?') or matches the example's attribute,
+                    # keep it as is.
+                    # Otherwise, generalize the hypothesis attribute to '?'
+                    if hypothesis[i] == '?' or hypothesis[i] == example[i]:
+                        continue
+                    else:
+                        hypothesis[i] = '?'
+    return hypothesis
+
+# Run the FIND-S algorithm on the training data
+specific_hypothesis = find_s(df)
+
+print(f"The most specific hypothesis is: {specific_hypothesis}")
